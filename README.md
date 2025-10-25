@@ -118,6 +118,66 @@ Many workflow JSON files are conveniently named with the service name, often sep
 
 ## 🛠 Usage Instructions
 
+
+## 🧭 Conciliarte USA – Manual Operativo y Casos de Uso
+
+El piloto **Conciliarte USA** habilita un consultorio jurídico virtual para colombianos residentes en Estados Unidos, conectando el flujo de intake inteligente desarrollado en este repositorio con la operación omnicanal del Centro de Conciliación y Arbitraje Conciliarte. Este manual describe el alcance, la justificación, los objetivos y los escenarios de uso para que el equipo legal y de operaciones adopte la solución.
+
+### Alcance del Proyecto
+- Captura y normalización de datos de solicitantes mediante un webhook central que puede integrarse con formularios web, WhatsApp, Facebook Messenger u otros canales soportados por Audara CCSaaS.
+- Clasificación automática de la necesidad jurídica y priorización del caso con OpenAI, basada en el contexto legal colombiano vigente.
+- Registro estructurado de los leads en Google Sheets (o CRM equivalente) para seguimiento por parte de los abogados y conciliadores.
+- Generación de una respuesta “concierge” que brinda orientación inicial, define próximos pasos y promueve la transición hacia un servicio de pago o un paquete de conciliación.
+- Preparación para escalar el modelo hacia el centro de arbitraje y conciliación “Conciliarte” para otros países (Canadá, México) conservando la infraestructura digital.
+
+### Justificación
+- **Barreras geográficas y costo:** la diáspora colombiana en EE. UU. necesita resolver asuntos legales en Colombia sin viajar; la digitalización del proceso reduce costos y tiempos.
+- **Marco legal habilitante:** las Leyes 2213 y 2220 de 2022 reconocen la conciliación 100 % virtual con plena validez jurídica, lo que permite operar el consultorio a distancia.
+- **Demanda recurrente:** temas de familia, civil y comercial generan solicitudes constantes que pueden canalizarse y priorizarse con inteligencia artificial para optimizar la asignación de conciliadores.
+- **Integración omnicanal:** la coordinación con Audara CCSaaS garantiza atención humana en video, voz y mensajería, enriqueciendo la experiencia del cliente y elevando la tasa de conversión hacia servicios remunerados.
+
+### Objetivos del Piloto
+1. **Capturar leads calificados** provenientes del consultorio jurídico online y evaluarlos en tiempo real.
+2. **Priorizar y enrutar casos** a los abogados o conciliadores adecuados según materia (familia, civil, comercial) y urgencia.
+3. **Ofrecer orientación inicial clara** con lineamientos legales, tiempos estimados y requisitos documentales, generando confianza en el servicio.
+4. **Documentar trazabilidad** de cada solicitud en repositorios colaborativos (Google Sheets/CRM) para facilitar el seguimiento y las métricas de desempeño.
+5. **Escalar el modelo** hacia nuevas jurisdicciones (Canadá, México) y al servicio de conciliación formal “Conciliarte” tras validar el MVP con la audiencia en Estados Unidos.
+
+### Manual Operativo del Flujo de Intake
+1. **Despliegue en n8n**
+   - Importar `workflows/Conciliarte/2001_Conciliarte_Openai_Intake.json` en una instancia n8n (local o en la nube).
+   - Configurar credenciales para OpenAI y Google Sheets/CRM según la infraestructura interna.
+   - Activar el webhook y verificar la recepción de datos con solicitudes de prueba.
+2. **Integración con canales**
+   - Conectar la URL del webhook a formularios web y flujos de mensajería de Audara CCSaaS (WhatsApp, Messenger, email, etc.).
+   - Mapear los campos requeridos: datos personales, ubicación, necesidad jurídica, documentación disponible y canal preferido.
+3. **Clasificación automática**
+   - El nodo OpenAI evalúa la solicitud y determina categoría legal, prioridad, nivel de riesgo y próximos pasos sugeridos.
+   - Ajustar el prompt según pautas del equipo legal (por ejemplo, nuevas categorías o políticas de escalamiento).
+4. **Registro y seguimiento**
+   - La automatización anexa cada caso a Google Sheets con timestamp, datos de contacto, clasificación y estado inicial.
+   - Definir reglas de asignación (por ejemplo, etiquetas o columnas para abogados responsables) y sincronizar con el CRM si es necesario.
+5. **Respuesta al cliente**
+   - El workflow devuelve un JSON estructurado con mensaje de bienvenida, requisitos, estimación de tiempos y CTA hacia la agenda o reunión virtual.
+   - Audara o el canal correspondiente entrega el mensaje al cliente, habilitando la reserva de la evaluación gratuita o el pago del paquete de conciliación.
+6. **Monitoreo y mejora continua**
+   - Revisar semanalmente métricas de captación, conversión y tiempos de respuesta.
+   - Alimentar el prompt con nuevos ejemplos o políticas cuando se incorporen servicios adicionales (p. ej., arbitraje comercial).
+
+### Casos de Uso Priorizados
+- **Divorcio o cesación de efectos civiles en Colombia:** pareja residente en EE. UU. solicita divorcio de mutuo acuerdo; el flujo recopila datos, valida documentos y asigna conciliador especializado en familia.
+- **Ajuste de cuota alimentaria:** padre o madre en EE. UU. requiere fijar, aumentar o exonerar cuota alimentaria; el sistema detecta urgencia y programa audiencia virtual.
+- **Liquidación de sociedad conyugal o patrimonial:** se capturan activos y pasivos, se identifican documentos soporte y se coordina negociación en línea.
+- **Incumplimiento de contrato civil o comercial:** deudor en Colombia incumple pago; el flujo genera checklist de evidencias y prepara carta de invitación a conciliación.
+- **Conflictos de propiedad horizontal:** residentes con deudas o disputas de convivencia; se emite respuesta con pasos para conciliación y seguimiento con la administración del conjunto.
+- **Planeación de escalamiento a “Conciliarte” regional:** reutilizar la misma estructura de intake para audiencias en Canadá y México, ajustando categorías legales y canales conforme a la expansión.
+
+### Próximos Pasos Recomendados
+1. **Validación del MVP:** ejecutar un sprint de pruebas internas con el equipo jurídico y ajustar textos de respuesta, clasificación y requisitos.
+2. **Onboarding del equipo legal:** documentar guías rápidas para los conciliadores (cómo leer la hoja de registro, cómo actualizar estados, flujos de escalamiento).
+3. **Medición y analítica:** definir KPIs (tiempo de respuesta, tasa de conversión a pago, satisfacción del cliente) y tableros en Sheets o BI.
+4. **Extensión al centro de conciliación:** una vez validado el consultorio jurídico, adaptar el workflow a los procesos formales de conciliación y arbitraje, incluyendo registro en SICAAC y control documental.
+
 ### Option 1: Modern Fast System (Recommended)
 ```bash
 # Clone repository
