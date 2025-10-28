@@ -1,0 +1,452 @@
+{
+  "id": "q4uhJ8n3QJ0nP4eD",
+  "meta": {
+    "templateType": "workflow"
+  },
+  "name": "Conciliarte USA intake triage and response",
+  "nodes": [
+    {
+      "id": "b1c1c3c4-0f2f-4ac8-8f8a-bf6b3f9d8b6e",
+      "name": "Conciliarte intake webhook",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        -80,
+        320
+      ],
+      "parameters": {
+        "path": "conciliarte-intake",
+        "options": {
+          "responseContentType": "json"
+        },
+        "responseMode": "responseNode",
+        "httpMethod": "POST"
+      },
+      "webhookId": "0f0f7f36-0d5e-4b77-92a7-35a5b9a6ddf2",
+      "typeVersion": 2
+    },
+    {
+      "id": "0937f2f5-6fb4-4c77-89b7-8d4a92c15d46",
+      "name": "Normalize intake payload",
+      "type": "n8n-nodes-base.function",
+      "position": [
+        220,
+        320
+      ],
+      "parameters": {
+        "functionCode": "const body = $json.body ?? $json;\nconst headers = $json.headers ?? {};\nconst pick = (value, fallback = '') => {\n  if (value === undefined || value === null) {\n    return fallback;\n  }\n  if (typeof value === 'string') {\n    return value.trim();\n  }\n  return value;\n};\n\nconst normalizeLocation = (city, state, country) => {\n  const parts = [city, state, country].filter(part => part && String(part).trim().length > 0);\n  return parts.join(', ');\n};\n\nconst intake = {\n  fullName: pick(body.fullName || body.name || ''),\n  email: pick(body.email || body.mail || ''),\n  phone: pick(body.phone || body.whatsapp || body.mobile || ''),\n  preferredChannel: pick(body.preferredChannel || body.channel || 'whatsapp'),\n  residency: normalizeLocation(body.usCity, body.usState, 'Estados Unidos'),\n  colombiaLocation: normalizeLocation(body.coCity || body.colombiaCity, body.coDepartment || body.colombiaDepartment, 'Colombia'),\n  legalNeed: pick(body.legalNeed || body.caseType || body.topic || ''),\n  description: pick(body.description || body.question || body.details || ''),\n  opposingPartyLocation: pick(body.opponentLocation || body.opponentCountry || ''),\n  budget: pick(body.budget || ''),\n  timeframe: pick(body.timeline || body.timeframe || ''),\n  hasDocuments: pick(body.hasDocuments || body.documents || ''),\n  language: pick(body.language || 'es'),\n  originChannel: pick(headers['x-origin-channel'] || body.originChannel || 'web-form')\n};\n\nreturn [{\n  intake,\n  metadata: {\n    receivedAt: new Date().toISOString(),\n    rawSource: headers['user-agent'] || ''\n  }\n}];"
+      },
+      "typeVersion": 2
+    },
+    {
+      "id": "e2862b1e-1eb0-47fc-9a1d-ff9bfeb9fb2f",
+      "name": "Classify legal need",
+      "type": "n8n-nodes-base.openAi",
+      "position": [
+        520,
+        320
+      ],
+      "parameters": {
+        "prompt": {
+          "messages": [
+            {
+              "role": "system",
+              "content": "Eres un asistente jurídico que clasifica solicitudes de colombianos que viven en Norteamérica. Analiza la información recibida y responde únicamente con un JSON válido que siga esta estructura:\n{\n  \"category\": \"familia|civil|comercial|inmigracion|otros\",\n  \"priority\": \"alta|media|baja\",\n  \"confidence\": \"0-1\",\n  \"summary\": \"resumen conciso en español\",\n  \"key_facts\": [\"dato 1\", \"dato 2\"],\n  \"recommended_steps\": [\"acción 1\", \"acción 2\"]\n}\nEvalúa la urgencia considerando riesgo de prescripción, impacto familiar y necesidad de medidas cautelares."
+            },
+            {
+              "role": "user",
+              "content": "=Analiza la siguiente solicitud:\nNombre: {{ $json.intake.fullName }}\nCorreo: {{ $json.intake.email }}\nTeléfono: {{ $json.intake.phone }}\nResidencia actual: {{ $json.intake.residency }}\nUbicación en Colombia: {{ $json.intake.colombiaLocation }}\nTema declarado: {{ $json.intake.legalNeed }}\nDescripción: {{ $json.intake.description }}\nCanal preferido: {{ $json.intake.preferredChannel }}\nDocumentos disponibles: {{ $json.intake.hasDocuments }}\nPresupuesto estimado: {{ $json.intake.budget }}\nTiempo esperado de resolución: {{ $json.intake.timeframe }}\nOtras notas: Parte opuesta localizada en {{ $json.intake.opposingPartyLocation }}"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.2
+        },
+        "resource": "chat",
+        "chatModel": "gpt-4o-mini"
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "PlaceholderOpenAI",
+          "name": "Conciliarte OpenAI"
+        }
+      },
+      "typeVersion": 1.1
+    },
+    {
+      "id": "c3fbda70-8e85-43e2-8f21-19ab784c9c70",
+      "name": "Parse classification JSON",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        820,
+        320
+      ],
+      "parameters": {
+        "fields": {
+          "values": [
+            {
+              "name": "classification",
+              "type": "objectValue",
+              "objectValue": "={{ JSON.parse($json.message.content) }}"
+            }
+          ]
+        },
+        "options": {
+          "includeOtherFields": true
+        },
+        "include": "selected"
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "2dce0cb4-6c01-41c3-bcd6-53f9e733c4e3",
+      "name": "Append intake to sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        1120,
+        140
+      ],
+      "parameters": {
+        "operation": "append",
+        "columns": {
+          "value": {
+            "Timestamp": "={{ $json.metadata.receivedAt }}",
+            "Nombre": "={{ $json.intake.fullName }}",
+            "Correo": "={{ $json.intake.email }}",
+            "Teléfono": "={{ $json.intake.phone }}",
+            "Residencia": "={{ $json.intake.residency }}",
+            "Ubicación en Colombia": "={{ $json.intake.colombiaLocation }}",
+            "Tema declarado": "={{ $json.intake.legalNeed }}",
+            "Resumen IA": "={{ $json.classification.summary }}",
+            "Categoría": "={{ $json.classification.category }}",
+            "Prioridad": "={{ $json.classification.priority }}",
+            "Confianza": "={{ $json.classification.confidence }}",
+            "Pasos sugeridos": "={{ $json.classification.recommended_steps.join(', ') }}",
+            "Canal preferido": "={{ $json.intake.preferredChannel }}",
+            "Origen": "={{ $json.intake.originChannel }}"
+          },
+          "schema": [
+            {
+              "id": "Timestamp",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "Timestamp",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nombre",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "Nombre",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Correo",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "Correo",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Teléfono",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "Teléfono",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Residencia",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "Residencia",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Ubicación en Colombia",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "Ubicación en Colombia",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tema declarado",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "Tema declarado",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Resumen IA",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "Resumen IA",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Categoría",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "Categoría",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Prioridad",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "Prioridad",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Confianza",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "Confianza",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Pasos sugeridos",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "Pasos sugeridos",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Canal preferido",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "Canal preferido",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Origen",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "displayName": "Origen",
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ],
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "Intakes",
+          "cachedResultName": "Conciliarte_Intakes",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/EXAMPLE/edit#gid=0"
+        },
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "EXAMPLE_SPREADSHEET_ID",
+          "cachedResultName": "Conciliarte Intake CRM",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/EXAMPLE/edit"
+        }
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "PlaceholderSheets",
+          "name": "Conciliarte Sheets"
+        }
+      },
+      "typeVersion": 4.5
+    },
+    {
+      "id": "d3ce7d6d-667d-4ec7-9eea-b8a12d56a59d",
+      "name": "Compose concierge reply",
+      "type": "n8n-nodes-base.openAi",
+      "position": [
+        1120,
+        500
+      ],
+      "parameters": {
+        "prompt": {
+          "messages": [
+            {
+              "role": "system",
+              "content": "Eres Donna AI para Conciliarte USA. Debes preparar la primera respuesta al cliente en tono cercano, profesional y empático. Informa lo que podemos hacer, resalta que la evaluación inicial es gratuita y que abogados colombianos lo acompañarán. Debes responder SOLAMENTE con un JSON con las claves intro, resumen_caso, pasos_siguientes, llamada_a_la_accion y descargo."
+            },
+            {
+              "role": "user",
+              "content": "=Datos estructurados:\nNombre: {{ $json.intake.fullName || 'Cliente' }}\nResidencia actual: {{ $json.intake.residency }}\nCategoría IA: {{ $json.classification.category }}\nPrioridad: {{ $json.classification.priority }}\nResumen IA: {{ $json.classification.summary }}\nPasos IA: {{ $json.classification.recommended_steps.join('; ') }}\nCanal preferido: {{ $json.intake.preferredChannel }}\nDescripción del cliente: {{ $json.intake.description }}\nPresupuesto: {{ $json.intake.budget }}\nTiempo esperado: {{ $json.intake.timeframe }}\nDocumentos disponibles: {{ $json.intake.hasDocuments }}"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.3
+        },
+        "resource": "chat",
+        "chatModel": "gpt-4o-mini"
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "PlaceholderOpenAI",
+          "name": "Conciliarte OpenAI"
+        }
+      },
+      "typeVersion": 1.1
+    },
+    {
+      "id": "977dd59b-4741-4b85-9f3e-8b280bb5d1d4",
+      "name": "Structure reply JSON",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        1400,
+        500
+      ],
+      "parameters": {
+        "fields": {
+          "values": [
+            {
+              "name": "reply",
+              "type": "objectValue",
+              "objectValue": "={{ JSON.parse($json.message.content) }}"
+            }
+          ]
+        },
+        "options": {
+          "includeOtherFields": true
+        },
+        "include": "selected"
+      },
+      "typeVersion": 3.4
+    },
+    {
+      "id": "7d7c9e64-7f82-471f-b911-c7f3ce4760b7",
+      "name": "Respond to client",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "position": [
+        1660,
+        500
+      ],
+      "parameters": {
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "typeVersion": 1.1
+    },
+    {
+      "id": "c0d16a8f-24f0-4d79-8fb1-2b226a6afccb",
+      "name": "Notas de configuración",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        480,
+        60
+      ],
+      "parameters": {
+        "width": 520,
+        "height": 180,
+        "content": "### Cómo usar este flujo\n1. Conecta el webhook a tu landing o chatbot de intake.\n2. Configura las credenciales de OpenAI y Google Sheets marcadas como placeholders.\n3. Ajusta el prompt de clasificación para reflejar tus categorías internas.\n4. Actualiza el enlace de la hoja de cálculo con el ID definitivo.\n5. Usa la respuesta JSON para alimentar Audara CCSaaS, WhatsApp o correo de bienvenida."
+      },
+      "typeVersion": 1
+    }
+  ],
+  "connections": {
+    "Conciliarte intake webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize intake payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize intake payload": {
+      "main": [
+        [
+          {
+            "node": "Classify legal need",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify legal need": {
+      "main": [
+        [
+          {
+            "node": "Parse classification JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse classification JSON": {
+      "main": [
+        [
+          {
+            "node": "Append intake to sheet",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Compose concierge reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose concierge reply": {
+      "main": [
+        [
+          {
+            "node": "Structure reply JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structure reply JSON": {
+      "main": [
+        [
+          {
+            "node": "Respond to client",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  }
+}
