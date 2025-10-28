@@ -1,76 +1,72 @@
-# Conciliarte USA – Piloto de Consultorio Jurídico Online
+# Conciliarte USA – Documento Estratégico del Consultorio Jurídico Online
 
-## Objetivos del Piloto
-- **Atención primaria** a colombianos residentes en Estados Unidos que requieren resolver trámites legales en Colombia.
-- **Captura estructurada de datos** para calificar la viabilidad de conciliaciones y otros servicios jurídicos.
-- **Resolución de dudas frecuentes** mediante agentes asistidos por IA con transferencia fluida hacia abogados humanos.
-- **Conversión a servicios pagos** al presentar propuestas claras de valor, costos y siguientes pasos.
+## 1. Definición del Concepto
+Conciliarte USA es el piloto digital del Centro de Conciliación y Arbitraje **Conciliarte**, diseñado para ofrecer un consultorio jurídico 100 % virtual que atiende a colombianos residentes en Estados Unidos. La propuesta combina automatización con acompañamiento humano: el flujo de intake en n8n captura y clasifica solicitudes, mientras que conciliadores y abogados reales continúan la atención a través de Audara CCSaaS (video, voz y mensajería). El resultado es un servicio confiable que permite gestionar conciliaciones, acuerdos y trámites legales en Colombia sin necesidad de viajar.
 
-## Casos de Uso Prioritarios
-1. **Derecho de familia**: divorcios de mutuo acuerdo, cuotas alimentarias, custodia y liquidación de sociedad conyugal.
-2. **Derecho civil y comercial**: incumplimientos contractuales, propiedad horizontal, responsabilidad civil menor y liquidación de sociedades.
-3. **Orientación migratoria complementaria**: derivaciones hacia aliados en EE. UU. para asuntos que excedan la jurisdicción colombiana.
+## 2. Mercado Objetivo
+- **Segmento principal:** Aproximadamente 2 millones de colombianos en EE. UU., incluyendo residentes permanentes, temporales y personas en proceso de regularización.
+- **Necesidades recurrentes:**
+  - Derecho de familia: divorcios de mutuo acuerdo, cuotas alimentarias, custodia, liquidación de sociedad conyugal.
+  - Derecho civil y comercial: incumplimientos contractuales, propiedad horizontal, responsabilidad civil menor, disolución de sociedades pequeñas.
+  - Trámites conexos: autenticaciones, poderes especiales, asesoría para ejecución de acuerdos en Colombia.
+- **Motivaciones clave:** reducir costos de viaje, obtener respuestas ágiles, garantizar validez jurídica en Colombia y acceder a profesionales que comprendan su contexto bicultural.
 
-## Flujo Operativo Digital
-1. **Captación omnicanal**
-   - Formulario web y landing enfocada en colombianos en EE. UU.
-   - Widgets de mensajería (WhatsApp, Messenger, Instagram DM) conectados a Audara CCSaaS.
-   - Bot de triage inicial (n8n + OpenAI) que clasifica tipo de caso, urgencia y jurisdicción.
-2. **Evaluación gratuita**
-   - Creación automática de expediente en CRM (ej. Pipedrive/HubSpot) con checklist legal.
-   - Agenda coordinada vía Donna AI con disponibilidad de conciliadores y abogados.
-   - Guion de discovery asistido por IA para identificar documentos y partes involucradas.
-3. **Presentación de propuesta**
-   - Generación de minutas personalizadas: costos, tiempos, alcance y requisitos legales.
-   - Envío seguro al cliente por correo/SMS y almacenamiento en Drive/SharePoint.
-4. **Onboarding y pago**
-   - Integración con pasarela (Stripe/PayU) para pagos desde el exterior.
-   - Automatización de emisión de recibos y actualización contable para Jessica/Louis AI.
-   - Recolección de poderes y autorizaciones con firma electrónica (DocuSign o eSign compatible Ley 527/1999).
-5. **Gestión del trámite**
-   - Notificación a la parte convocada vía correo certificado electrónico (Ley 2213/2022, Art. 8).
-   - Agenda de audiencia virtual en plataforma segura (Zoom Gov/Teams) con registro y verificación de identidad.
-   - Elaboración del acta, firma digital y registro en SICAAC.
-6. **Cierre y seguimiento**
-   - Entrega de acta y respaldo documental al cliente.
-   - Encuesta de satisfacción y programa de referidos.
-   - Activación de campañas de nutrición para futuros servicios (arbitraje, conciliación internacional).
+## 3. Justificación Estratégica
+- **Habilitadores legales vigentes:** Las Leyes 2213 y 2220 de 2022 permiten conciliación y actuaciones judiciales virtuales, incluyendo notificaciones electrónicas y firma digital con plena validez.
+- **Brecha de oferta:** La diáspora colombiana carece de servicios especializados que operen desde Colombia con soporte integral en horario y canales estadounidenses.
+- **Eficiencia operativa:** Automatizar el triage y la captura de datos libera tiempo de los conciliadores, acelera la evaluación y mejora la trazabilidad para reportes regulatorios.
+- **Escalabilidad regional:** El modelo digital es replicable en Canadá y México, lo que respalda la expansión del programa Conciliarte a toda Norteamérica.
 
-## Arquitectura Tecnológica Inicial
-- **Canales y Captura**: Landing optimizada (Next.js/Webflow) + formularios, bot conversacional alimentado por n8n + OpenAI.
-- **Gestión de casos**: CRM centralizado (Pipedrive/HubSpot) con workflows de seguimiento y recordatorios.
-- **Repositorio legal**: Integración con Mike AI para almacenar jurisprudencia, modelos de actas y normativa (Leyes 2213, 2220, 527, CGP Art. 103).
-- **Orquestación**: n8n como capa de automatización; Audara CCSaaS para comunicaciones omnicanal.
-- **Seguridad y cumplimiento**: Control de acceso basado en roles, cifrado en tránsito, backups diarios, registro de auditoría.
+## 4. Objetivos
+### 4.1 Objetivo General
+Implementar un consultorio jurídico virtual que permita a colombianos en Estados Unidos resolver trámites legales en Colombia de forma ágil, segura y económicamente viable, integrando automatización n8n + IA con la operación humana de Conciliarte.
 
-## KPIs del Piloto
-- Leads calificados captados por canal.
-- Tasa de conversión consulta gratuita → propuesta → pago.
-- Tiempo promedio desde intake hasta audiencia.
-- Satisfacción del cliente (NPS) y referidos generados.
+### 4.2 Objetivos Específicos
+1. **Captación estructurada:** centralizar el registro de leads y antecedentes mediante formularios, bots y canales omnicanal conectados a un webhook único.
+2. **Clasificación inteligente:** identificar materia jurídica, urgencia y requisitos mínimos con OpenAI para priorizar asignaciones.
+3. **Conversión asistida:** entregar respuestas personalizadas que inviten a la evaluación gratuita y presenten paquetes pagos con transparencia.
+4. **Trazabilidad y métricas:** mantener un repositorio actualizado (Google Sheets/CRM) que soporte auditoría, reportes y mejora continua.
+5. **Expansión progresiva:** documentar aprendizajes y adaptar el modelo a otros países norteamericanos y al portafolio completo de conciliación y arbitraje.
 
-## Roadmap de Iteraciones (0–12 semanas)
-1. **Semana 0–2**: Diseño de experiencia, copy legal y formularios; configuración mínima viable de CRM.
-2. **Semana 3–4**: Implementación del bot de triage y automatización de agendamiento; integración con pasarela de pagos.
-3. **Semana 5–6**: Habilitación de flujos de conciliación digital (verificación de identidad, notificaciones, firma electrónica).
-4. **Semana 7–8**: Puesta en marcha de dashboards para KPIs y retroalimentación continua.
-5. **Semana 9–12**: Entrenamiento del equipo, pruebas piloto con clientes beta, ajustes regulatorios y escalamiento de marketing.
+## 5. Alcance del Sistema
+- **Cobertura funcional:** atención inicial, evaluación gratuita, presentación de propuesta, onboarding y seguimiento del trámite de conciliación o asesoría legal.
+- **Canales compatibles:** landing web, formularios, WhatsApp Business, Facebook Messenger, Instagram DM, llamadas y videoconferencias.
+- **Integraciones tecnológicas:** n8n para automatizaciones, OpenAI para clasificación, Google Sheets/CRM para registros, Audara CCSaaS para comunicaciones, plataformas de firma electrónica y pasarelas de pago internacionales.
+- **Gobernanza:** supervisión por parte del Centro Conciliarte, cumplimiento de políticas de protección de datos (habeas data colombiano y normativas estadounidenses relevantes), control de acceso basado en roles y registro de auditoría de cada interacción.
 
-## Automatización n8n de intake y respuesta inmediata
-- **Workflow**: `workflows/Conciliarte/2001_Conciliarte_Openai_Intake.json`.
-- **Componentes clave**:
-  - Webhook para recibir formularios del consultorio jurídico online o canales como WhatsApp y Messenger.
-  - Normalización de datos (país de residencia, tema jurídico, resumen del caso) para alimentar un CRM único.
-  - Clasificación automática mediante OpenAI para priorizar casos (familia, civil, comercial, inmigración u otros).
-  - Registro en Google Sheets con métricas críticas (canal, prioridad, pasos sugeridos) para seguimiento del equipo legal.
-  - Respuesta JSON estructurada lista para Audara CCSaaS, que envía al cliente un mensaje empático con CTA hacia la evaluación gratuita.
-- **Configuraciones pendientes**: sustituir los placeholders de credenciales (OpenAI y Google Sheets), actualizar el ID de la hoja de cálculo y ajustar el prompt según las categorías o scripts internos del despacho.
+## 6. Arquitectura de Referencia
+- **Capa de Experiencia:** sitio web informativo y widgets omnicanal gestionados por Audara CCSaaS.
+- **Capa de Integración/Automatización:** workflows n8n (`workflows/Conciliarte/2001_Conciliarte_Openai_Intake.json`) para recibir formularios, normalizar datos, clasificar casos, registrar en Google Sheets/CRM y responder al solicitante.
+- **Capa de Servicios Jurídicos:** conciliadores, abogados y asistentes que operan el caso en plataformas seguras de videoconferencia (Zoom Gov/Teams) y sistemas de gestión documental.
+- **Capa de Datos y Conocimiento:** repositorio colaborativo (Google Drive/SharePoint) con actas, minutas y normativa; memoria vectorial (Mike AI) para jurisprudencia y prompts especializados.
+- **Capa de Soporte y Cumplimiento:** monitoreo de KPIs, backups diarios, cifrado TLS, control de versiones de documentos y registro en SICAAC del Ministerio de Justicia.
 
-## Expansión: Centro de Arbitraje y Conciliación “Conciliarte” en Norteamérica
-- Ampliar cobertura a Canadá y México con adecuación de horarios, monedas y pasarelas locales.
-- Incorporar modalidades de arbitraje virtual y mediación para conflictos comerciales binacionales.
-- Fortalecer red de aliados legales y notarios en cada país para trámites complementarios.
-- Ajustar estrategia de contenidos y campañas al contexto cultural y regulatorio de cada región.
+## 7. Casos de Uso Clave
+1. **Divorcio de mutuo acuerdo desde EE. UU.** – El solicitante entrega datos básicos, el sistema verifica requisitos y agenda audiencia virtual en menos de 3 meses.
+2. **Modificación de cuota alimentaria** – Padres residentes en EE. UU. buscan ajustar obligaciones; la automatización detecta urgencia y genera checklist documental.
+3. **Liquidación de sociedad conyugal o patrimonial** – Captura de inventario de bienes, coordinación de conciliador experto y guía de firma electrónica.
+4. **Incumplimiento de contrato civil/comercial** – Se recopilan pruebas, se notifica a la contraparte y se planifica audiencia de conciliación virtual.
+5. **Conflictos de propiedad horizontal** – Administración y residentes en Colombia reciben propuesta conciliatoria respaldada por actas digitales.
+6. **Escalamiento a arbitraje regional** – Casos comerciales complejos se derivan al programa “Conciliarte” para Canadá y México, aprovechando la misma infraestructura.
+
+## 8. Plan de Acción por Fases
+| Fase | Duración estimada | Actividades principales | Entregables |
+|------|-------------------|-------------------------|-------------|
+| **1. Descubrimiento y UX** | Semanas 0–2 | Investigación con la diáspora, definición de propuesta de valor, diseño de formularios y landing page, alineación legal. | Brief de experiencia, prototipos y checklist de requisitos legales. |
+| **2. Implementación del MVP** | Semanas 3–4 | Configuración de n8n, integración con OpenAI y Google Sheets/CRM, pruebas unitarias del webhook y copy inicial de respuestas. | Workflow funcional, hoja de registro, prompt aprobado. |
+| **3. Operación Piloto** | Semanas 5–6 | Activación de canales en Audara, entrenamiento de conciliadores, verificación de identidad y firma electrónica, pruebas con clientes beta. | Manual operativo, casos reales atendidos, feedback recopilado. |
+| **4. Optimización y Analítica** | Semanas 7–8 | Construcción de tableros de KPIs, ajustes de prompts, automatización de reportes regulatorios, refinamiento de scripts de venta. | Dashboard de indicadores, versión 2 del flujo de respuesta. |
+| **5. Escalamiento Regional** | Semanas 9–12 | Adecuación para Canadá/México (moneda, husos horarios, partners), integración con procesos de conciliación y arbitraje completos, campañas de marketing segmentadas. | Playbook de expansión, lista de aliados, plan de marketing internacional. |
+
+## 9. Automatización de Intake y Próximos Pasos
+- **Workflow base:** `workflows/Conciliarte/2001_Conciliarte_Openai_Intake.json` con nodos de webhook, normalización, clasificación, Google Sheets y respuesta concierge.
+- **Configuración pendiente:** reemplazar credenciales de OpenAI y Google, actualizar IDs de hojas, adaptar prompts y mensajes según lineamientos del equipo legal.
+- **Siguientes acciones recomendadas:**
+  1. Completar pruebas end-to-end con el equipo jurídico y documentar ajustes.
+  2. Finalizar materiales de onboarding para conciliadores y asistentes.
+  3. Establecer métricas objetivo (conversiones, tiempos de respuesta, NPS) y revisiones quincenales.
+  4. Preparar la adaptación del flujo para el Centro de Arbitraje y Conciliación “Conciliarte” en Norteamérica.
 
 ---
-Este documento se basa en el plan preliminar suministrado y en las capacidades del ecosistema SUITS AI para ofrecer una experiencia legal virtual robusta y confiable.
+
+Este documento sintetiza la visión estratégica y operativa del piloto Conciliarte USA y sirve como guía para su ejecución, validación y escalamiento.
